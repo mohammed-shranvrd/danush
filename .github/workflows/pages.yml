@@ -36,7 +36,7 @@ jobs:
         run: npm exec vite preview -- --host 0.0.0.0 --port 5173 &
       - name: Wait for preview
         run: node --input-type=module -e 'for(let i=0;i<30;i++){try{const r=await fetch("http://127.0.0.1:5173/danush/");if(r.ok)process.exit(0);}catch{}await new Promise(r=>setTimeout(r,1000));}process.exit(1);'
-      - run: npm run test:e2e
+      - run: npm run test:e2e -- --reporter=line,github
       - uses: actions/configure-pages@v5
         with:
           enablement: true
