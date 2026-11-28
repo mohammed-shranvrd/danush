@@ -1,0 +1,98 @@
+{
+  "pages": 5,
+  "page_sizes_points": [
+    [
+      594.96,
+      841.92
+    ],
+    [
+      594.96,
+      841.92
+    ],
+    [
+      594.96,
+      841.92
+    ],
+    [
+      594.96,
+      841.92
+    ],
+    [
+      594.96,
+      841.92
+    ]
+  ],
+  "fonts": [
+    {
+      "page": 1,
+      "name": "AAAAAA+Vazirmatn-Regular",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 20904
+    },
+    {
+      "page": 1,
+      "name": "BAAAAA+Vazirmatn-Bold",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 12756
+    },
+    {
+      "page": 2,
+      "name": "AAAAAA+Vazirmatn-Regular",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 20904
+    },
+    {
+      "page": 2,
+      "name": "BAAAAA+Vazirmatn-Bold",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 12756
+    },
+    {
+      "page": 3,
+      "name": "AAAAAA+Vazirmatn-Regular",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 20904
+    },
+    {
+      "page": 3,
+      "name": "BAAAAA+Vazirmatn-Bold",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 12756
+    },
+    {
+      "page": 4,
+      "name": "AAAAAA+Vazirmatn-Regular",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 20904
+    },
+    {
+      "page": 4,
+      "name": "BAAAAA+Vazirmatn-Bold",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 12756
+    },
+    {
+      "page": 5,
+      "name": "AAAAAA+Vazirmatn-Regular",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 20904
+    },
+    {
+      "page": 5,
+      "name": "BAAAAA+Vazirmatn-Bold",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 12756
+    }
+  ],
+  "persian_search_hits": 29
+}
