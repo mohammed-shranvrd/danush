@@ -38,7 +38,7 @@ Node.js **۲۲ یا جدیدترِ سازگار** و npm لازم است:
 ```sh
 npm ci
 cp .env.example .env.local
-# مقدار دو متغیر را از Dashboard پروژهٔ Supabase وارد کنید.
+# برای پروژهٔ متصل، مقادیر عمومی آماده است؛ برای پروژهٔ جدید دو متغیر را عوض کنید.
 npm run dev
 ```
 
@@ -51,7 +51,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PUBLISHABLE_KEY
 
 URL و **publishable key** را از Project Settings → API Keys بگیرید؛ کلید legacy `anon` نیز قابل استفاده است. این کلید در bundle فرانت‌اند قابل مشاهده است و راز نیست. حفاظت واقعی با RLS و اعتبارسنجی مالکیت است. **هرگز** `service_role`، کلید `sb_secret_…`، رمز دیتابیس یا توکن مدیریتی را در فایل‌های فرانت‌اند، متغیرهای `VITE_` یا Git قرار ندهید. `.env.local` نادیده گرفته می‌شود.
 
-در محیط Arena متغیرهای محلی برای پروژهٔ متصل تنظیم شده‌اند؛ این فایل در Git قرار ندارد. روی دستگاه جدید باید دوباره تنظیم شود.
+در محیط Arena فایل `.env.local` برای پروژهٔ متصل تنظیم شده و در Git نیست. `.env.example` و workflow فقط URL و publishable key عمومی همین پروژه را دارند؛ برای اجرای همان پروژه کپی فایل کافی است. برای پروژهٔ جدید، آن دو مقدار را از Dashboard خودتان جایگزین کنید.
 
 ## Supabase: راه‌اندازی پروژهٔ جدید
 
@@ -199,7 +199,7 @@ Vite با `base:'/danush/'` و `HashRouter` تنظیم شده است. مسیر �
 ### اقدام دستی لازم به‌علت 403 اتصال فعلی
 
 1. در مخزن `mohammed-shranvrd/danush`، Settings → Actions → General، اجرای GitHub Actions را مجاز کنید.
-2. Settings → Secrets and variables → Actions → **Variables** → Repository variables، این دو مقدار را از Dashboard Supabase ثبت کنید:
+2. Settings → Secrets and variables → Actions → **Variables** → Repository variables، در صورت استفاده از پروژهٔ دیگری، این دو مقدار را از Dashboard Supabase ثبت کنید (برای پروژهٔ فعلی، پیش‌فرض عمومی در workflow وجود دارد و این مرحله اختیاری است):
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_PUBLISHABLE_KEY` (فقط publishable/anon؛ هرگز service_role یا sb_secret).
 3. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
@@ -208,7 +208,7 @@ Vite با `base:'/danush/'` و `HashRouter` تنظیم شده است. مسیر �
 6. پس از سبزشدن job انتشار، آدرس مورد انتظار `https://mohammed-shranvrd.github.io/danush/` است. **تا موفقیت job deploy، این آدرس را سایت منتشرشده فرض نکنید.**
 7. روی سایت واقعی، ثبت‌نام دو حساب آزمایشی، refresh، خروج، CRUD، دریافت/حذف فایل خصوصی و PDF را بررسی کنید؛ پس از آزمایش حساب‌ها و داده‌ها را از Dashboard پاک کنید. هیچ اطلاعات واقعی دانش‌آموز برای آزمون لازم نیست.
 
-اتصال GitHub فعلی اجازهٔ فعال‌سازی Pages یا Repository Variables را نداد. نیاز به رمز/توکن در چت نیست؛ مجوز GitHub App را در Arena/GitHub اصلاح کنید یا سه تنظیم بالا را در مرورگر خود انجام دهید.
+اتصال GitHub فعلی اجازهٔ فعال‌سازی Pages یا Repository Variables را نداد. نیاز به رمز/توکن در چت نیست؛ مجوز GitHub App را در Arena/GitHub اصلاح کنید یا Source صفحات را در مرورگر خود تنظیم کنید؛ Variables فقط برای تغییر پروژهٔ پیش‌فرض لازم‌اند.
 
 ## ساختار فایل‌ها
 
