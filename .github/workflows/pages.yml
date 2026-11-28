@@ -13,6 +13,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      deploy_with_actions: ${{ steps.pages_mode.outputs.enabled }}
     env:
       # These are PUBLIC frontend settings, not server/admin credentials.
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://zxaxsunlfhgiwaysblhz.supabase.co' }}
@@ -37,13 +39,28 @@ jobs:
       - name: Wait for preview
         run: node --input-type=module -e 'for(let i=0;i<30;i++){try{const r=await fetch("http://127.0.0.1:5173/danush/");if(r.ok)process.exit(0);}catch{}await new Promise(r=>setTimeout(r,1000));}process.exit(1);'
       - run: npm run test:e2e -- --reporter=line,github
+      - name: Respect the configured Pages publishing source
+        id: pages_mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type' 2>/dev/null || echo workflow)
+          if [ "$mode" = "legacy" ]; then
+            echo 'enabled=false' >> "$GITHUB_OUTPUT"
+            echo 'Pages is configured to publish the checked-in docs/ build; leaving that source unchanged.'
+          else
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/configure-pages@v5
+        if: steps.pages_mode.outputs.enabled == 'true'
         with:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
+        if: steps.pages_mode.outputs.enabled == 'true'
         with:
           path: dist
   deploy:
+    if: needs.build.outputs.deploy_with_actions == 'true'
     needs: build
     runs-on: ubuntu-latest
     environment:
