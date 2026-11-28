@@ -13,7 +13,7 @@ React + TypeScript + Vite، Supabase Auth/Postgres/Storage، `docx` برای Wor
 - bucket خصوصی `danush-exports` ایجاد و policyهای آن بررسی شدند.
 - Google Drive متصل نبود. فونت جایگزین **با اعلام صریح** از منبع رسمی وزیرمتن و با مجوز بررسی‌شده تهیه شده است؛ فایل‌های Drive بررسی نشده‌اند.
 - **PDF یک مرحلهٔ دستی دارد**: چاپ استاندارد مرورگر ← ذخیرهٔ PDF ← بارگذاری آن در پنل. چاپ، فایل را خودکار به وب‌سایت تحویل نمی‌دهد. Word مستقیماً ساخته و در Storage ثبت می‌شود.
-- فعال‌سازی GitHub Pages و ایجاد Repository Variables از API با `403 Resource not accessible by integration` رد شد. بنابراین آماده‌بودن build به معنی انتشار دائمی سایت نیست. پیش‌نمایش Arena موقت است. راه‌انداز مخزن باید مرحلهٔ Pages و Variables زیر را در GitHub انجام دهد.
+- فعال‌سازی GitHub Pages و ایجاد Repository Variables از API با `403 Resource not accessible by integration` رد شد. بنابراین آماده‌بودن build به معنی انتشار دائمی سایت نیست. پیش‌نمایش Arena موقت است. آخرین اجرای workflow هم در ایجاد Pages به 403 رسید؛ مالک باید Source صفحات را طبق راهنمای زیر فعال کند. تنظیم‌های عمومی پروژه از قبل در workflow آماده‌اند و Variables فقط برای تغییر پروژه اختیاری‌اند.
 - گزارش دقیق آزمون‌ها و موارد آزمایش‌نشده: [docs/TEST-REPORT-fa.md](docs/TEST-REPORT-fa.md).
 
 ## قابلیت‌ها
@@ -198,7 +198,7 @@ Vite با `base:'/danush/'` و `HashRouter` تنظیم شده است. مسیر �
 
 ### اقدام دستی لازم به‌علت 403 اتصال فعلی
 
-1. در مخزن `mohammed-shranvrd/danush`، Settings → Actions → General، اجرای GitHub Actions را مجاز کنید.
+1. در مخزن `mohammed-shranvrd/danush`، Settings → Actions → General، اجرای GitHub Actions را مجاز نگه دارید (اجرای CI در این مخزن فعال و آزموده شده است).
 2. Settings → Secrets and variables → Actions → **Variables** → Repository variables، در صورت استفاده از پروژهٔ دیگری، این دو مقدار را از Dashboard Supabase ثبت کنید (برای پروژهٔ فعلی، پیش‌فرض عمومی در workflow وجود دارد و این مرحله اختیاری است):
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_PUBLISHABLE_KEY` (فقط publishable/anon؛ هرگز service_role یا sb_secret).

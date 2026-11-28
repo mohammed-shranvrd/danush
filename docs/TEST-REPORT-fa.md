@@ -18,7 +18,7 @@
 
 چهار جدول مالک‌دار، RLS چهار عملیات، FK ترکیبی والد/مالک، indexها، trigger زمان و RPCهای security invoker ایجاد شدند. bucket `danush-exports` خصوصی، حداکثر ۲۵MiB، فقط DOCX/PDF، مسیر UUID هر کاربر و policyهای SELECT/INSERT/DELETE مالک دارد. policyهای bucket قبلی به این bucket دسترسی نمی‌دهند. کلید مدیریتی در کد/محیط Vite استفاده نشده است.
 
-ثبت‌نام آزاد و auto-confirm ایمیل روشن شد (Confirm Email خاموش). redirect allowlist دانوش افزوده شد؛ Site URL برنامهٔ قبلی حفظ شد. متغیرهای محلی پیش‌نمایش به همین پروژه متصل‌اند؛ در Git نیستند.
+ثبت‌نام آزاد و auto-confirm ایمیل روشن شد (Confirm Email خاموش). redirect allowlist دانوش افزوده شد؛ Site URL برنامهٔ قبلی حفظ شد. فایل `.env.local` پیش‌نمایش در Git نیست. URL و publishable key عمومی تأییدشدهٔ همین پروژه، در `.env.example` و پیش‌فرض workflow نیز قرار دارند؛ این‌ها کلید مدیریتی یا secret نیستند.
 
 ### آزمون واقعی DB، نه mock
 
@@ -101,10 +101,14 @@ Screenshotهای کتابخانه، درس، ورود و فرم موبایل و�
 - نمایش DOCX در برنامهٔ Word و چاپ واقعی Safari/Firefox، تعامل در دستگاه فیزیکی و همهٔ حالت‌های ترکیبی Unicode آزمایش نشده‌اند.
 - فایل‌های Google Drive همچنان بررسی‌نشده‌اند؛ اتصال آن برای تطبیق فونت‌های اختصاصی کاربر لازم است.
 - GitHub Pages منتشرشده و مسیر داخلی آن روی دامنهٔ GitHub هنوز آزمایش نشده: فعال‌سازی Pages و Variables با 403 رد شد. build واقعی با base همان مسیر و refresh Hash در preview آزموده شد.
-- اولین اجرای GitHub Actions در مرحلهٔ Check public configuration به‌دلیل خالی‌بودن Repository Variables متوقف شد. در اصلاح بعدی، URL و publishable key عمومی تأییدشدهٔ پروژه به‌عنوان پیش‌فرض اضافه شدند؛ Variables برای عوض‌کردن پروژه اختیاری‌اند. workflow رسمی همچنین فعال‌سازی Pages را درخواست می‌کند؛ نتیجهٔ نهایی این اجرا جداگانه گزارش می‌شود.
+- اولین اجرای GitHub Actions در مرحلهٔ Check public configuration به‌دلیل خالی‌بودن Repository Variables متوقف شد. در اصلاح بعدی، URL و publishable key عمومی تأییدشدهٔ پروژه به‌عنوان پیش‌فرض اضافه شدند؛ Variables برای عوض‌کردن پروژه اختیاری‌اند. در آخرین اجرای راه‌دور [46185727634](https://github.com/mohammed-shranvrd/danush/actions/runs/46185727634)، نصب، تنظیم عمومی، typecheck، lint، ۳۷ unit test، build و هر ۷ سناریوی مرورگر موفق شدند (۱۹٫۳ ثانیه برای مرورگر). سپس خود action رسمی configure-pages نیز در ایجاد سایت با **403 Resource not accessible by integration** متوقف شد و deploy اجرا نشد. یک اجرای میانی مرورگر ناموفق بود و لاگ کامل آن به‌دلیل محدودیت دامنهٔ دانلود در محیط در دسترس نبود؛ اجرای بعدی با reporter تشخیصی و بدون تغییر کد برنامه، هر هفت تست را گذراند. بنابراین برای آن شکست گذرا، علت قطعی ادعا نمی‌شود.
 
 ## آنلاین‌شدن
 
 پیش‌نمایش زندهٔ Arena روی پورت ۵۱۷۳ با build واقعی و تنظیم Supabase اجرا شده است؛ پاسخ با Host پیش‌نمایش ۲۰۰ است. این preview جای میزبانی دائمی نیست.
 
 برای آدرس دائمی، دسترسی Pages/Actions اتصال GitHub باید اصلاح شود یا مالک مخزن طبق بخش انتشار README، Source صفحات را GitHub Actions کند؛ تنظیم Variables فقط برای تغییر پروژهٔ پیش‌فرض لازم است. سپس workflow را مجدداً اجرا کند. هیچ رمز، کلید مدیریتی یا secret در چت لازم نیست.
+
+## GitHub و وضعیت نهایی کد
+
+کد روی همان شاخهٔ کاری push شد و [PR شمارهٔ ۱](https://github.com/mohammed-shranvrd/danush/pull/1) برای بررسی باز است؛ شاخه عوض نشده و PR به‌صورت خودکار merge نشده است. فقط مستندات پس از آخرین اجرای آزمون به‌روزرسانی شدند. ساخت محلی و آزمون‌های آخرین اجرای GitHub موفق‌اند؛ انتشار سایت به‌علت مجوز Pages موفق نیست.
