@@ -33,9 +33,10 @@ export async function saveRow(entity: Entity, value: object, id?: string) {
   const query = id
     ? supabase.from(`danush_${entity}`).update(value).eq('id', id)
     : supabase.from(`danush_${entity}`).insert(value);
-  const { data, error } = await query.select('id').single();
+  const { data, error } = await query.select('*').single();
   if (error) throw error;
   if (!data) throw new Error('ذخیره تأیید نشد.');
+  return data;
 }
 export async function deleteRow(entity: Entity, id: string) {
   const { data, error } = await supabase

@@ -1,0 +1,28 @@
+{
+  "pages": 1,
+  "page_sizes_points": [[594.96, 841.92]],
+  "fonts": [
+    {
+      "page": 1,
+      "name": "AAAAAA+Lahzeh",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 15736
+    },
+    {
+      "page": 1,
+      "name": "BAAAAA+Lahzeh-Black",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 4804
+    },
+    {
+      "page": 1,
+      "name": "CAAAAA+Lahzeh-Bold",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 5564
+    }
+  ],
+  "persian_search_hits": 4
+}

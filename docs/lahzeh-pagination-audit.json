@@ -1,0 +1,90 @@
+{
+  "pages": 5,
+  "page_sizes_points": [
+    [594.96, 841.92],
+    [594.96, 841.92],
+    [594.96, 841.92],
+    [594.96, 841.92],
+    [594.96, 841.92]
+  ],
+  "fonts": [
+    {
+      "page": 1,
+      "name": "AAAAAA+Lahzeh",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 17224
+    },
+    {
+      "page": 1,
+      "name": "BAAAAA+Lahzeh-Black",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 4804
+    },
+    {
+      "page": 1,
+      "name": "CAAAAA+Lahzeh-Bold",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 6724
+    },
+    {
+      "page": 2,
+      "name": "AAAAAA+Lahzeh",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 17224
+    },
+    {
+      "page": 2,
+      "name": "CAAAAA+Lahzeh-Bold",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 6724
+    },
+    {
+      "page": 3,
+      "name": "AAAAAA+Lahzeh",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 17224
+    },
+    {
+      "page": 3,
+      "name": "CAAAAA+Lahzeh-Bold",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 6724
+    },
+    {
+      "page": 4,
+      "name": "AAAAAA+Lahzeh",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 17224
+    },
+    {
+      "page": 4,
+      "name": "CAAAAA+Lahzeh-Bold",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 6724
+    },
+    {
+      "page": 5,
+      "name": "AAAAAA+Lahzeh",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 17224
+    },
+    {
+      "page": 5,
+      "name": "CAAAAA+Lahzeh-Bold",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 6724
+    }
+  ],
+  "persian_search_hits": 16
+}

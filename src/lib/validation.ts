@@ -1,3 +1,4 @@
+import { blankMarkers, canonicalBlankAnswer, MAX_BLANKS } from './blanks';
 import { z } from 'zod';
 import type { Library, QuestionInput } from './types';
 import { ordered } from './types';
@@ -15,12 +16,33 @@ export const questionSchema = z
     kind: z.enum(['test', 'written', 'blank']),
     answer: z.string().max(20000),
     choices: z.array(z.string().max(20000)).max(6),
+    blank_answers: z.array(required).max(MAX_BLANKS).optional(),
     correct_index: z.number().int().nullable(),
     explanation: z.string().max(20000),
     source_page: z.number().int().positive().max(2147483647).nullable(),
   })
   .strict()
   .superRefine((q, ctx) => {
+    if (q.blank_answers?.length) {
+      const markers = blankMarkers(q.text);
+      if (
+        q.kind !== 'blank' ||
+        markers.length !== q.blank_answers.length ||
+        markers.some((n, i) => n !== i + 1) ||
+        [...q.text.matchAll(/\[\[(\d+)\]\]/g)].some((m, i) => m[1] !== String(i + 1))
+      )
+        ctx.addIssue({
+          code: 'custom',
+          message: 'تعداد و شمارهٔ جای‌خالی‌ها باید با پاسخ‌ها یکی باشد.',
+          path: ['blank_answers'],
+        });
+      if (q.answer !== canonicalBlankAnswer(q.blank_answers))
+        ctx.addIssue({
+          code: 'custom',
+          message: 'پاسخ‌های جای‌خالی با متن پاسخ هماهنگ نیستند.',
+          path: ['answer'],
+        });
+    }
     if (q.kind === 'test') {
       if (q.choices.length < 2 || q.choices.some((c) => !c.trim()))
         ctx.addIssue({
@@ -60,7 +82,7 @@ const backupQuestion = z
   });
 export const backupSchema = z
   .object({
-    version: z.literal(1),
+    version: z.union([z.literal(1), z.literal(2)]),
     exported_at: z.iso.datetime({ offset: true }),
     books: z
       .array(
@@ -72,6 +94,7 @@ export const backupSchema = z
             academic_year: z.string().max(1000),
             publisher: z.string().max(1000),
             edition: z.string().max(1000),
+            teacher_name: z.string().max(1000).optional().default(''),
             lessons: z
               .array(
                 z
@@ -92,7 +115,7 @@ export const backupSchema = z
 export type Backup = z.infer<typeof backupSchema>;
 export function makeBackup(data: Library): Backup {
   return {
-    version: 1,
+    version: 2,
     exported_at: new Date().toISOString(),
     books: ordered(data.books).map((b) => ({
       title: b.title,
@@ -101,6 +124,7 @@ export function makeBackup(data: Library): Backup {
       academic_year: b.academic_year,
       publisher: b.publisher,
       edition: b.edition,
+      teacher_name: b.teacher_name || '',
       lessons: ordered(data.lessons.filter((l) => l.book_id === b.id)).map((l) => ({
         title: l.title,
         pages: l.pages,
@@ -109,6 +133,7 @@ export function makeBackup(data: Library): Backup {
           kind: q.kind,
           answer: q.answer,
           choices: q.choices,
+          blank_answers: q.blank_answers || [],
           correct_index: q.correct_index,
           explanation: q.explanation,
           source_page: q.source_page,

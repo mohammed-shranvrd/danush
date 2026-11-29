@@ -88,7 +88,7 @@ describe('backup and output', () => {
   it('rejects unknown root, missing answer, invalid versions and malformed hierarchy', () => {
     const b = makeBackup(library);
     expect(backupSchema.safeParse({ ...b, access_token: 'secret' }).success).toBe(false);
-    expect(backupSchema.safeParse({ ...b, version: 2 }).success).toBe(false);
+    expect(backupSchema.safeParse({ ...b, version: 3 }).success).toBe(false);
     b.books[0].lessons[0].questions[0].answer = '';
     expect(backupSchema.safeParse(b).success).toBe(false);
     expect(backupSchema.safeParse({ version: 1, books: [{}] }).success).toBe(false);
@@ -114,8 +114,17 @@ describe('backup and output', () => {
       styles = strFromU8(files['word/styles.xml']);
     expect(xml).toContain('<w:bidi');
     expect(xml).toContain('<w:rtl');
-    expect(xml).toContain('w:cs="Vazirmatn"');
-    expect(xml).toContain('w:ascii="Vazirmatn"');
+    expect(xml).toContain('w:cs="Lahzeh"');
+    expect(xml).toContain('w:ascii="Lahzeh"');
+    for (const family of ['Lahzeh Black', 'Lahzeh Bold', 'Lahzeh SemiBold'])
+      expect(xml).toContain(`w:cs="${family}"`);
+    expect(styles).toContain('Lahzeh ExtraLight');
+    for (const id of ['Title', 'Heading1', 'Heading2']) {
+      const style = styles.match(
+        new RegExp(`<w:style[^>]*w:styleId="${id}"[^>]*>[\\s\\S]*?</w:style>`),
+      )?.[0];
+      expect(style).toContain('<w:b w:val="false"/>');
+    }
     expect(xml).toContain('w:w="11906"');
     expect(xml).toContain('w:h="16838"');
     expect(xml).toContain('<w:keepNext');

@@ -1,3 +1,4 @@
+import { displayQuestionText } from './lib/blanks';
 import { installPersianValidation } from './lib/formMessages';
 import { useEffect, useState, useCallback, createContext, useContext, type ReactNode } from 'react';
 import { HashRouter, Routes, Route, Link, NavLink, useParams, useNavigate } from 'react-router-dom';
@@ -50,6 +51,7 @@ interface ContextValue {
   notify: (text: string) => void;
   run: (fn: () => Promise<void>, message: string) => Promise<void>;
   busy: boolean;
+  acceptQuestion: (q: Question) => void;
 }
 const Context = createContext<ContextValue>(null!);
 const useLibrary = () => useContext(Context);
@@ -112,7 +114,9 @@ function LibraryPage() {
     [view, setView] = useState('grid');
   const books = ordered(data.books),
     move = useMove('books', books);
-  const filtered = books.filter((b) => `${b.title} ${b.subject} ${b.grade}`.includes(query));
+  const filtered = books.filter((b) =>
+    `${b.title} ${b.subject} ${b.grade} ${b.teacher_name || ''}`.includes(query),
+  );
   const matchedLessons = query ? data.lessons.filter((l) => l.title.includes(query)) : [];
   const matchedQuestions = query
     ? data.questions.filter((q) =>
@@ -232,6 +236,7 @@ function LibraryPage() {
                     {fa(lessons.length)} درس <span className="separator">·</span>{' '}
                     {fa(questions.length)} سؤال
                   </p>
+                  {b.teacher_name && <p className="subtle small">دبیر: {b.teacher_name}</p>}
                   <div className="book-card-footer">
                     <Link to={`/book/${b.id}`} className="text-button">
                       بازکردن کتاب
@@ -361,7 +366,12 @@ function BookPage() {
           </span>
           <h1>{book.title}</h1>
           <p className="subtle">
-            {[book.academic_year, book.publisher, book.edition && `چاپ ${book.edition}`]
+            {[
+              book.academic_year,
+              book.publisher,
+              book.edition && `چاپ ${book.edition}`,
+              book.teacher_name && `دبیر: ${book.teacher_name}`,
+            ]
               .filter(Boolean)
               .join(' · ') || 'درس‌ها را بچین، بعد پرسش‌ها را اضافه کن.'}
           </p>
@@ -422,11 +432,11 @@ function BookPage() {
                     onDelete={() => void remove(l)}
                   />
                   <Link
-                    className="icon-button"
+                    className="secondary lesson-open"
                     to={`/lesson/${l.id}`}
                     aria-label={`بازکردن ${l.title}`}
                   >
-                    <ChevronLeft size={20} />
+                    بازکردن درس <ChevronLeft size={18} />
                   </Link>
                 </article>
               );
@@ -463,8 +473,9 @@ function BookPage() {
 }
 function LessonPage() {
   const { id } = useParams(),
-    { data, run, busy, notify, refresh } = useLibrary();
-  const [editing, setEditing] = useState<Question | null | undefined>(),
+    { data, run, busy, notify, acceptQuestion } = useLibrary();
+  const [editing, setEditing] = useState<Question | undefined>(),
+    [quickOpen, setQuickOpen] = useState(true),
     [query, setQuery] = useState(''),
     [kind, setKind] = useState('all');
   const lesson = data.lessons.find((l) => l.id === id),
@@ -472,6 +483,21 @@ function LessonPage() {
     questions = ordered(data.questions.filter((q) => q.lesson_id === id)),
     move = useMove('questions', questions);
   if (!lesson || !book) return <NotFound />;
+  async function saveQuestion(value: QuestionInput, questionId?: string) {
+    const saved = await saveRow(
+      'questions',
+      {
+        ...value,
+        lesson_id: lesson!.id,
+        ...(!questionId
+          ? { position: questions.length ? Math.max(...questions.map((q) => q.position)) + 1 : 0 }
+          : {}),
+      },
+      questionId,
+    );
+    acceptQuestion(saved as Question);
+    notify('سؤال ذخیره شد.');
+  }
   async function remove(q: Question) {
     if (confirm('این سؤال و پاسخ آن برای همیشه حذف شوند؟ فایل‌های خروجی قبلی تغییر نمی‌کنند.'))
       await run(() => deleteRow('questions', q.id), 'سؤال حذف شد.');
@@ -497,9 +523,34 @@ function LessonPage() {
             <FileText size={18} />
             پیش‌نمایش و خروجی درس
           </Link>
-          <AddButton onClick={() => setEditing(null)}>افزودن سؤال</AddButton>
+          <AddButton
+            onClick={() => {
+              setQuickOpen(true);
+              requestAnimationFrame(() =>
+                document.querySelector('.quick-composer textarea')?.scrollIntoView({
+                  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                    ? 'instant'
+                    : 'smooth',
+                  block: 'center',
+                }),
+              );
+            }}
+          >
+            افزودن سؤال
+          </AddButton>
         </div>
       </div>
+      {quickOpen && (
+        <QuestionForm
+          key={lesson.id}
+          mode="inline"
+          bookTitle={book.title}
+          lessonTitle={lesson.title}
+          nextNumber={questions.length + 1}
+          onClose={() => setQuickOpen(false)}
+          onSave={saveQuestion}
+        />
+      )}
       <div className="list-toolbar">
         <div className="search-box">
           <Search size={18} />
@@ -526,7 +577,23 @@ function LessonPage() {
         <Empty
           title={questions.length ? 'سؤالی مطابق فیلتر پیدا نشد' : 'با یک پرسش شروع کن'}
           description="سؤال و پاسخ را با زبان خودت وارد کن. با «ذخیره و سؤال بعدی» می‌توانی پی‌درپی بنویسی."
-          action={<AddButton onClick={() => setEditing(null)}>افزودن سؤال</AddButton>}
+          action={
+            <AddButton
+              onClick={() => {
+                setQuickOpen(true);
+                requestAnimationFrame(() =>
+                  document.querySelector('.quick-composer textarea')?.scrollIntoView({
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                      ? 'instant'
+                      : 'smooth',
+                    block: 'center',
+                  }),
+                );
+              }}
+            >
+              افزودن سؤال
+            </AddButton>
+          }
         />
       ) : (
         <div className="question-list">
@@ -551,7 +618,7 @@ function LessonPage() {
                     onDelete={() => void remove(q)}
                   />
                 </div>
-                <p className="question-text preserve">{q.text}</p>
+                <p className="question-text preserve">{displayQuestionText(q)}</p>
                 {q.choices.length > 0 && (
                   <div className="question-options">
                     {q.choices.map((c, j) => (
@@ -587,29 +654,14 @@ function LessonPage() {
           })}
         </div>
       )}
-      {editing !== undefined && (
+      {editing && (
         <QuestionForm
+          key={editing.id}
           bookTitle={book.title}
           lessonTitle={lesson.title}
-          initial={editing || undefined}
+          initial={editing}
           onClose={() => setEditing(undefined)}
-          onSave={async (value: QuestionInput, questionId?: string) => {
-            const latest = await loadLibrary();
-            const rows = latest.questions.filter((q) => q.lesson_id === lesson.id);
-            await saveRow(
-              'questions',
-              {
-                ...value,
-                lesson_id: lesson.id,
-                ...(!questionId
-                  ? { position: rows.length ? Math.max(...rows.map((q) => q.position)) + 1 : 0 }
-                  : {}),
-              },
-              questionId,
-            );
-            notify('سؤال ذخیره شد.');
-            await refresh();
-          }}
+          onSave={saveQuestion}
         />
       )}
     </>
@@ -673,7 +725,20 @@ function Shell({ session }: { session: Session }) {
     session.user.user_metadata.display_name || session.user.email || 'دوست همراه',
   );
   return (
-    <Context.Provider value={{ data, refresh, notify: setMessage, run, busy }}>
+    <Context.Provider
+      value={{
+        data,
+        refresh,
+        notify: setMessage,
+        run,
+        busy,
+        acceptQuestion: (q) =>
+          setData((d) => ({
+            ...d,
+            questions: [...d.questions.filter((row) => row.id !== q.id), q],
+          })),
+      }}
+    >
       <div className="app-shell">
         <aside className={`sidebar ${menu ? 'open' : ''}`}>
           <Link to="/" className="logo-link" onClick={() => setMenu(false)}>

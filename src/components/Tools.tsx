@@ -1,3 +1,5 @@
+import { displayQuestionText } from '../lib/blanks';
+import { fontWeights } from '../lib/fonts';
 import { useState, type ChangeEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -39,7 +41,12 @@ export function Paper({ content }: { content: ExportContent }) {
         <span>پرسش‌ها و پاسخ‌های درس</span>
         <h1>{content.book.title}</h1>
         <p>
-          {[content.book.subject, content.book.grade, content.book.academic_year]
+          {[
+            content.book.subject,
+            content.book.grade,
+            content.book.academic_year,
+            content.book.teacher_name && `دبیر: ${content.book.teacher_name}`,
+          ]
             .filter(Boolean)
             .join(' · ')}
         </p>
@@ -56,7 +63,7 @@ export function Paper({ content }: { content: ExportContent }) {
                 سؤال {fa(i + 1)}
                 {q.source_page && <small>صفحهٔ {fa(q.source_page)}</small>}
               </h3>
-              <p className="preserve">{q.text}</p>
+              <p className="preserve">{displayQuestionText(q)}</p>
               {q.choices.map((c, j) => (
                 <p
                   className={q.correct_index === j ? 'paper-correct preserve' : 'preserve'}
@@ -194,12 +201,15 @@ export function Preview({
           </div>
           <div className="notice pdf-notice">
             <strong>مسیر PDF یک مرحلهٔ دستی دارد.</strong> در پنجرهٔ چاپ، مقصد «Save as PDF»، کاغذ A4،
-            مقیاس ۱۰۰٪ و بدون header/footer مرورگر را انتخاب کن. سپس همان فایل را از دکمهٔ «۲.
+            مقیاس ۱۰۰٪ را انتخاب کن. عنوان «دانوش | کتابخانه…» و تاریخ/ساعت بالای برگه را خود مرورگر
+            اضافه می‌کند، نه سند؛ در Chrome جدید سربرگ سند، عنوان اضافی را حذف و تاریخ را سمت چپ نگه
+            می‌دارد. اگر در مرورگرت هنوز سربرگ اضافه می‌بینی، گزینهٔ Headers and footers را خاموش کن.
+            چیدمان و خط‌های سبز سند مستقل از این گزینه حفظ می‌شوند. سپس همان فایل را از دکمهٔ «۲.
             بارگذاری» انتخاب کن. تا پایان بارگذاری، PDF در پنل ذخیره نشده است. این صفحه را تا اتمام
             باز نگه دار.
           </div>
           <p className="subtle small">
-            Word متن قابل ویرایش دارد و به نصب فونت وزیرمتن نیاز دارد. PDF چاپ‌شدهٔ مرورگر فونت را در
+            Word متن قابل ویرایش دارد و به نصب فونت لحظه نیاز دارد. PDF چاپ‌شدهٔ مرورگر فونت را در
             خود دارد؛ ظاهر فایل نهایی را قبل از بارگذاری بررسی کن. همهٔ خروجی‌ها همراه پاسخ هستند.
           </p>
           {busy && (
@@ -223,6 +233,14 @@ export function Preview({
           </div>
           {createPortal(
             <div className="print-only">
+              <style>{`@page {
+                @top-left { content: ${JSON.stringify(new Date().toLocaleString('fa-IR')).replace(/</g, '\\3c ')}; font-family: Lahzeh; font-size: 8pt; font-weight:400; color:#60767f; direction:rtl; }
+                @top-center { content: ""; }
+                @top-right { content: ""; }
+                @bottom-left { content: ""; }
+                @bottom-center { content: counter(page); font-family: Lahzeh; font-size:8pt; color:#60767f; }
+                @bottom-right { content: ""; }
+              }`}</style>
               <Paper content={content!} />
             </div>,
             document.body,
@@ -400,7 +418,7 @@ export function BackupPage({ data, refresh }: { data: Library; refresh: () => Pr
       const parsed = backupSchema.safeParse(JSON.parse(await file.text()));
       if (!parsed.success)
         throw new Error(
-          'ساختار فایل معتبر نیست؛ هیچ تغییری در اطلاعات شما انجام نشد. فقط پشتیبان نسخهٔ اول دانوش پذیرفته می‌شود.',
+          'ساختار فایل معتبر نیست؛ هیچ تغییری در اطلاعات شما انجام نشد. پشتیبان نسخهٔ ۱ یا ۲ دانوش لازم است.',
         );
       setPending(parsed.data);
     } catch (e) {
@@ -485,7 +503,8 @@ export function BackupPage({ data, refresh }: { data: Library; refresh: () => Pr
             />
           </label>
           <p className="subtle small">
-            نسخهٔ ۱ · حداکثر ۱۰ مگابایت · ثبت تکراری پشتیبان، کتاب‌های تکراری می‌سازد.
+            خروجی نسخهٔ ۲؛ بازیابی نسخهٔ ۱ و ۲ · حداکثر ۱۰ مگابایت · ثبت تکراری پشتیبان، کتاب‌های
+            تکراری می‌سازد.
           </p>
         </section>
       </div>
@@ -537,64 +556,69 @@ export function FontPage() {
         <div>
           <span className="eyebrow">همان قلم، روی صفحه و کاغذ</span>
           <h1>فونت و راهنمای نصب</h1>
-          <p className="subtle">وزیرمتن؛ خوانا برای یادداشت‌ها و جزوه‌های فارسی.</p>
+          <p className="subtle">لحظه؛ ۹ وزن واقعی، از نازک تا سیاه.</p>
         </div>
       </div>
       <section className="font-specimen">
-        <span>Vazirmatn / وزیرمتن</span>
+        <span>Lahzeh / لحظه</span>
         <h2>دانستن، آغاز ساختن است.</h2>
         <p>پرسش‌های خوب، مسیر یادگیری را روشن می‌کنند.</p>
-        <div>ا ب پ ت ث ج چ ح خ د ذ ر ز ژ س ش ص ض ط ظ ع غ ف ق ک گ ل م ن و ه ی</div>
-        <div>۰ ۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹ · English 123</div>
+        <div>پ چ ژ گ ک ی · نیم‌فاصله · English 123 · ۱۲۳</div>
+      </section>
+      <section className="tool-card font-weight-list">
+        <h2>هر وزن، یک فایل واقعی</h2>
+        {fontWeights.map((f) => (
+          <div key={f.name} className="font-weight-row" style={{ fontWeight: f.weight }}>
+            <span>دانستن، به زبان خودت</span>
+            <a dir="ltr" href={`${base}fonts/Lahzeh-${f.name}.ttf`} download>
+              {f.name} · {f.weight}
+            </a>
+            <small dir="ltr">{f.family}</small>
+          </div>
+        ))}
       </section>
       <div className="tools-grid">
         <section className="tool-card">
-          <h2>دریافت فونت‌های واقعی</h2>
+          <h2>بستهٔ کامل لحظه</h2>
           <p>
-            خانوادهٔ داخلی: <b dir="ltr">Vazirmatn</b>
-            <br />
-            وزن معمولی: ۴۰۰ · وزن ضخیم: ۷۰۰
-            <br />
-            دو فایل TTF ثابت؛ بدون ضخیم‌کردن مصنوعی.
+            ۹ فایل TTF ثابت و تغییرنیافته؛ بدون وزن متغیر یا ضخیم‌کردن مصنوعی. نام داخلی هر وزن
+            بالاتر آمده است.
           </p>
           <a className="primary" href={`${base}fonts/danush-fonts.zip`} download>
             <Download size={18} />
             بستهٔ فونت و راهنمای نصب
           </a>
-          <div className="font-downloads">
-            <a href={`${base}fonts/Vazirmatn-Regular.ttf`} download>
-              TTF معمولی
-            </a>
-            <a href={`${base}fonts/Vazirmatn-Bold.ttf`} download>
-              TTF ضخیم
-            </a>
-            <a href={`${base}fonts/OFL.txt`}>مجوز OFL 1.1</a>
-          </div>
+          <p>
+            <a href={`${base}fonts/INSTALL-fa.txt`}>راهنمای متنی نصب</a> ·{' '}
+            <a href={`${base}fonts/LAHZEH-NOTICE.txt`}>اطلاعیهٔ حقوق فونت</a>
+          </p>
         </section>
         <section className="tool-card">
           <h2>نصب برای Word در Windows</h2>
           <ol>
-            <li>فایل ZIP را دریافت و با Extract All باز کن.</li>
-            <li>روی هر دو فایل TTF راست‌کلیک و Install را انتخاب کن.</li>
-            <li>تمام پنجره‌های Word را ببند و دوباره باز کن.</li>
-            <li>فایل خروجی را باز کن؛ فونت متن باید Vazirmatn باشد.</li>
+            <li>ZIP را با Extract All باز کن.</li>
+            <li>هر ۹ فایل TTF را انتخاب، راست‌کلیک و Install را بزن.</li>
+            <li>همهٔ پنجره‌های Word را ببند و دوباره باز کن.</li>
+            <li>
+              متن معمولی با Lahzeh و عنوان‌ها با Lahzeh Black، Lahzeh Bold و Lahzeh SemiBold نمایش
+              داده می‌شوند. وزن‌های دیگر هم در فهرست فونت Word در دسترس‌اند.
+            </li>
           </ol>
           <p className="notice">
-            فونت در Word تعبیه نشده است. اگر نصب نباشد، Word ممکن است آن را جایگزین کند. PDF چاپ‌شده
-            با مرورگر استاندارد به نصب فونت روی دستگاه مقصد نیاز ندارد.
+            فونت در DOCX تعبیه نشده؛ نصب‌نبودن آن می‌تواند باعث جایگزینی فونت شود. PDF مرورگر
+            فونت‌های استفاده‌شده را در خود دارد؛ فایل نهایی را بررسی کن.
           </p>
         </section>
       </div>
       <section className="tool-card">
         <h2>منبع و شفافیت مجوز</h2>
         <p>
-          Google Drive در زمان پیاده‌سازی متصل نبود و فونتی در مخزن اولیه وجود نداشت. این فونت‌ها با
-          اعلام صریح از مخزن رسمی وزیرمتن تهیه شده‌اند، نه از فایل‌های ارائه‌شدهٔ شما. مجوز SIL Open
-          Font License 1.1، استفادهٔ وب، توزیع همراه برنامه و تعبیه در سند را اجازه می‌دهد. فایل‌ها
-          تغییری نکرده‌اند و مجوز همراه بسته است.
+          فایل‌های لحظه از فایل‌های ارائه‌شدهٔ مالک مخزن گرفته شده‌اند. لحظه تجاری است، نه OFL. مالک
+          اجازهٔ انتشار عمومی و بستهٔ دانلود را تأیید کرده است؛ سند مجوز هنوز برای درج در مخزن ارائه
+          نشده. این دانلود به‌تنهایی مجوز استفادهٔ مستقل یا بازتوزیع تازه نمی‌دهد.
         </p>
-        <a href="https://github.com/rastikerdar/vazirmatn" target="_blank" rel="noreferrer">
-          مخزن رسمی فونت
+        <a href="https://fontiran.com/licenses" target="_blank" rel="noreferrer">
+          اطلاعات مجوز Fontiran
         </a>
       </section>
     </>

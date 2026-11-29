@@ -9,6 +9,7 @@ export interface Book extends Owned {
   grade: string;
   academic_year: string;
   publisher: string;
+  teacher_name?: string;
   edition: string;
   position: number;
   updated_at: string;
@@ -26,6 +27,7 @@ export interface QuestionInput {
   kind: Kind;
   answer: string;
   choices: string[];
+  blank_answers?: string[];
   correct_index: number | null;
   explanation: string;
   source_page: number | null;
@@ -60,4 +62,8 @@ export const fa = (n: number) => n.toLocaleString('fa-IR');
 export const ordered = <T extends { position: number; id: string }>(rows: T[]) =>
   [...rows].sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
 export const answerText = (q: QuestionInput) =>
-  q.kind === 'test' ? `${labels[q.correct_index!]} — ${q.choices[q.correct_index!]}` : q.answer;
+  q.kind === 'blank' && q.blank_answers?.length
+    ? q.blank_answers.map((answer, i) => `${fa(i + 1)}) ${answer}`).join('\n')
+    : q.kind === 'test'
+      ? `${labels[q.correct_index!]} — ${q.choices[q.correct_index!]}`
+      : q.answer;

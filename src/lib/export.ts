@@ -1,3 +1,5 @@
+import { displayQuestionText } from './blanks';
+import { fontWeights } from './fonts';
 import type { Paragraph as DocxParagraph } from 'docx';
 import type { Book, Lesson, Question } from './types';
 import { answerText, fa, labels, ordered } from './types';
@@ -19,6 +21,7 @@ export function buildContent(book: Book, lessons: Lesson[], questions: Question[
       kind: q.kind,
       answer: q.answer,
       choices: q.choices,
+      blank_answers: q.blank_answers,
       correct_index: q.correct_index,
       source_page: q.source_page,
       explanation: q.explanation,
@@ -27,16 +30,26 @@ export function buildContent(book: Book, lessons: Lesson[], questions: Question[
   return { book, lessons: groups };
 }
 export async function waitForFonts() {
-  await Promise.all([
-    document.fonts.load('400 16px Vazirmatn'),
-    document.fonts.load('700 16px Vazirmatn'),
-  ]);
+  const faces = await Promise.all(
+    fontWeights.map(({ weight }) => document.fonts.load(`${weight} 16px Lahzeh`)),
+  );
   await document.fonts.ready;
-  if (!document.fonts.check('400 16px Vazirmatn') || !document.fonts.check('700 16px Vazirmatn'))
+  if (
+    faces.some((list) => !list.length || list.some((face) => face.status !== 'loaded')) ||
+    fontWeights.some(({ weight }) => !document.fonts.check(`${weight} 16px Lahzeh`))
+  )
     throw new Error('فونت بارگذاری نشد. اتصال و فایل‌های فونت را بررسی کنید.');
 }
 export async function makeDocx(content: ExportContent): Promise<Blob> {
   const { AlignmentType, Document, Packer, Paragraph, TextRun } = await import('docx');
+  const familyForStyle = (style: string) =>
+    style === 'Title'
+      ? 'Lahzeh Black'
+      : style === 'Heading1'
+        ? 'Lahzeh Bold'
+        : style === 'Heading2'
+          ? 'Lahzeh SemiBold'
+          : 'Lahzeh';
   const para = (text: string, style: string, keepNext = false) =>
     new Paragraph({
       style,
@@ -53,16 +66,21 @@ export async function makeDocx(content: ExportContent): Promise<Blob> {
             rightToLeft: true,
             language: { value: 'fa-IR', bidirectional: 'fa-IR' },
             font: {
-              ascii: 'Vazirmatn',
-              hAnsi: 'Vazirmatn',
-              cs: 'Vazirmatn',
-              eastAsia: 'Vazirmatn',
+              ascii: familyForStyle(style),
+              hAnsi: familyForStyle(style),
+              cs: familyForStyle(style),
+              eastAsia: familyForStyle(style),
             },
           }),
       ),
     });
   const children: DocxParagraph[] = [para(content.book.title, 'Title', true)];
-  const meta = [content.book.subject, content.book.grade, content.book.academic_year]
+  const meta = [
+    content.book.subject,
+    content.book.grade,
+    content.book.academic_year,
+    content.book.teacher_name && `دبیر: ${content.book.teacher_name}`,
+  ]
     .filter(Boolean)
     .join(' · ');
   if (meta) children.push(para(meta, 'Normal', true));
@@ -78,7 +96,7 @@ export async function makeDocx(content: ExportContent): Promise<Blob> {
           true,
         ),
       );
-      children.push(para(q.text, 'Normal', true));
+      children.push(para(displayQuestionText(q), 'Normal', true));
       q.choices.forEach((c, j) =>
         children.push(
           para(`${labels[j]}) ${c}${j === q.correct_index ? ' (پاسخ صحیح)' : ''}`, 'Normal', true),
@@ -95,17 +113,27 @@ export async function makeDocx(content: ExportContent): Promise<Blob> {
       styles: {
         default: {
           document: {
-            run: { font: 'Vazirmatn', size: 24, sizeComplexScript: 24 },
+            run: { font: 'Lahzeh', size: 24, sizeComplexScript: 24 },
             paragraph: { alignment: AlignmentType.RIGHT },
           },
         },
         paragraphStyles: [
+          ...fontWeights.map((f) => ({
+            id: `Lahzeh${f.name}`,
+            name: `Lahzeh ${f.name} (${f.weight})`,
+            basedOn: 'Normal',
+            run: {
+              font: { ascii: f.family, hAnsi: f.family, cs: f.family, eastAsia: f.family },
+              bold: false,
+              boldComplexScript: false,
+            },
+          })),
           {
             id: 'Title',
             name: 'عنوان کتاب',
             basedOn: 'Normal',
             next: 'Heading1',
-            run: { bold: true, boldComplexScript: true, size: 40, sizeComplexScript: 40 },
+            run: { bold: false, boldComplexScript: false, size: 40, sizeComplexScript: 40 },
             paragraph: { outlineLevel: 0 },
           },
           {
@@ -113,7 +141,7 @@ export async function makeDocx(content: ExportContent): Promise<Blob> {
             name: 'عنوان درس',
             basedOn: 'Normal',
             next: 'Normal',
-            run: { bold: true, boldComplexScript: true, size: 32, sizeComplexScript: 32 },
+            run: { bold: false, boldComplexScript: false, size: 32, sizeComplexScript: 32 },
             paragraph: { outlineLevel: 1 },
           },
           {
@@ -121,7 +149,7 @@ export async function makeDocx(content: ExportContent): Promise<Blob> {
             name: 'سؤال',
             basedOn: 'Normal',
             next: 'Normal',
-            run: { bold: true, boldComplexScript: true },
+            run: { bold: false, boldComplexScript: false },
             paragraph: { outlineLevel: 2 },
           },
           { id: 'Answer', name: 'پاسخ', basedOn: 'Normal', run: { color: '17665F' } },

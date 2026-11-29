@@ -1,0 +1,80 @@
+{
+  "pages": 2,
+  "page_sizes_points": [
+    [595.92, 842.88],
+    [595.92, 842.88]
+  ],
+  "fonts": [
+    {
+      "page": 1,
+      "name": "AAAAAA+Lahzeh",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 12756
+    },
+    {
+      "page": 1,
+      "name": "BAAAAA+Lahzeh-Bold",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 10668
+    },
+    {
+      "page": 1,
+      "name": "CAAAAA+Lahzeh-Thin",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 7928
+    },
+    {
+      "page": 1,
+      "name": "DAAAAA+Lahzeh-ExtraLight",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 8348
+    },
+    {
+      "page": 1,
+      "name": "EAAAAA+Lahzeh-Light",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 8184
+    },
+    {
+      "page": 1,
+      "name": "FAAAAA+Lahzeh-Medium",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 8372
+    },
+    {
+      "page": 2,
+      "name": "BAAAAA+Lahzeh-Bold",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 10668
+    },
+    {
+      "page": 2,
+      "name": "GAAAAA+Lahzeh-SemiBold",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 8852
+    },
+    {
+      "page": 2,
+      "name": "HAAAAA+Lahzeh-ExtraBold",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 8804
+    },
+    {
+      "page": 2,
+      "name": "IAAAAA+Lahzeh-Black",
+      "pdf_type": "Type0",
+      "extension": "ttf",
+      "embedded_bytes": 8180
+    }
+  ],
+  "persian_search_hits": 2
+}
