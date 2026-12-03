@@ -1,0 +1,40 @@
+-- Run against Supabase as database owner. Synthetic fixtures only; rolled back.
+begin;
+create temporary table danush_workflow_result(result jsonb);
+do $$
+declare u uuid=gen_random_uuid(); other_u uuid=gen_random_uuid(); b uuid; l uuid; q uuid; before_count integer; rejected boolean; checks integer=0;
+begin
+ insert into auth.users(id,email,raw_user_meta_data) values(u,'workflow-'||u||'@example.invalid','{}'),(other_u,'workflow-'||other_u||'@example.invalid','{}');
+ perform set_config('request.jwt.claim.sub',u::text,true);perform set_config('role','authenticated',true);
+ insert into public.danush_books(title,teacher_name) values('Synthetic workflow','Synthetic teacher') returning id into b;
+ assert (select teacher_name='Synthetic teacher' from public.danush_books where id=b);checks=checks+1;
+ insert into public.danush_lessons(book_id,title,pages) values(b,'Synthetic lesson','legacy pages') returning id into l;
+ update public.danush_lessons set title='Updated title only' where id=l;
+ assert (select pages='legacy pages' from public.danush_lessons where id=l);checks=checks+1;
+ insert into public.danush_questions(lesson_id,text,kind,answer,blank_answers) values(l,'[[1]] / [[2]]','blank',E'1) first\n2) second','["first","second"]') returning id into q;
+ assert (select jsonb_array_length(blank_answers)=2 from public.danush_questions where id=q);checks=checks+1;
+ rejected=false;begin update public.danush_questions set text='[[2]] [[1]]' where id=q;exception when check_violation then rejected=true;end;assert rejected;checks=checks+1;
+ rejected=false;begin update public.danush_questions set answer='not matched' where id=q;exception when check_violation then rejected=true;end;assert rejected;checks=checks+1;
+ rejected=false;begin update public.danush_questions set blank_answers='["first",""]' where id=q;exception when check_violation then rejected=true;end;assert rejected;checks=checks+1;
+ rejected=false;begin update public.danush_questions set kind='written' where id=q;exception when check_violation then rejected=true;end;assert rejected;checks=checks+1;
+ rejected=false;begin update public.danush_books set teacher_name=repeat('x',1001) where id=b;exception when check_violation then rejected=true;end;assert rejected;checks=checks+1;
+ insert into public.danush_questions(lesson_id,text,kind,answer) values(l,'legacy ___','blank','legacy answer');checks=checks+1;
+ perform set_config('request.jwt.claim.sub',other_u::text,true);
+ assert not exists(select 1 from public.danush_books where id=b);checks=checks+1;
+ assert not exists(select 1 from public.danush_questions where id=q);checks=checks+1;
+ update public.danush_books set teacher_name='attack' where id=b;assert not found;checks=checks+1;
+ update public.danush_questions set blank_answers='[]' where id=q;assert not found;checks=checks+1;
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ select count(*) into before_count from public.danush_books;
+ perform public.danush_restore('{"version":2,"books":[{"title":"Structured restore","teacher_name":"Restored teacher","lessons":[{"title":"Restored lesson","questions":[{"kind":"blank","text":"[[1]] / [[2]]","answer":"1) one\n2) two","blank_answers":["one","two"]}]}]}]}');
+ assert exists(select 1 from public.danush_books where title='Structured restore' and teacher_name='Restored teacher');checks=checks+1;
+ assert exists(select 1 from public.danush_questions where blank_answers='["one","two"]');checks=checks+1;
+ perform public.danush_restore('{"version":1,"books":[{"title":"Legacy restore","lessons":[]}]}');
+ assert exists(select 1 from public.danush_books where title='Legacy restore' and teacher_name='');checks=checks+1;
+ rejected=false;begin perform public.danush_restore('{"version":2,"books":[{"title":"Must rollback","lessons":[{"title":"X","questions":[{"kind":"blank","text":"[[1]]","answer":"wrong","blank_answers":["one","two"]}]}]}]}');exception when check_violation then rejected=true;end;
+ assert rejected and not exists(select 1 from public.danush_books where title='Must rollback');checks=checks+1;
+ perform set_config('role','postgres',true);
+ insert into danush_workflow_result values(jsonb_build_object('passed',checks,'fixtures','all rolled back'));
+end $$;
+select * from danush_workflow_result;
+rollback;

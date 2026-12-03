@@ -1,0 +1,6 @@
+Source: https://github.com/rastikerdar/vazirmatn
+Commit: 6e553e33489a8f9dfaccc76860a2e3f3c1e66de7
+Vazirmatn-Regular.ttf: family=Vazirmatn, subfamily=Regular, weight=400, fsType=0, variable=False
+Vazirmatn-Bold.ttf: family=Vazirmatn, subfamily=Bold, weight=700, fsType=0, variable=False
+License: SIL OFL 1.1; redistribution/web/embedding allowed. See public/fonts/OFL.txt
+Drive disconnected; official open-source alternative explicitly disclosed.

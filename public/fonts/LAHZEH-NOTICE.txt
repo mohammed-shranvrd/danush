@@ -1,0 +1,7 @@
+Lahzeh — Copyright (c) 2024 Hossein Heidari. All rights reserved.
+Files supplied by the repository owner, unchanged from origin/main 1f91671.
+Font metadata: To use this font, it is necessary to obtain the license from www.fontiran.com
+License information: https://fontiran.com/licenses
+The repository owner confirmed in this session that their license permits public GitHub distribution and a downloadable font ZIP. The license document has been requested but was not supplied at publication time. This notice is not a license grant and does not grant recipients additional reuse rights. Lahzeh is NOT covered by the Vazirmatn OFL license retained in this folder for historical assets.
+Static OS/2 weights: Thin 100, ExtraLight 200, Light 300, Regular 400, Medium 500, SemiBold 650, Bold 750, ExtraBold 850, Black 900.
+fsType=8 (editable embedding technically permitted); no variable font axes. Technical flags are not a substitute for a license.

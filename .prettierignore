@@ -1,0 +1,11 @@
+package-lock.json
+public/
+artifacts/
+dist/
+node_modules/
+.venv/
+test-results/
+docs/assets/
+docs/fonts/
+docs/index.html
+docs/.danush-build-manifest.json
